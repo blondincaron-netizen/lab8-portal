@@ -2,7 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from requests_store import create_request, load_requests, save_requests
+from main import format_request
+from requests_store import create_request, load_requests, open_requests, save_requests
 
 
 class CreateRequestTest(unittest.TestCase):
@@ -34,6 +35,23 @@ class CreateRequestTest(unittest.TestCase):
             create_request(requests, "Не відкривається розклад", "пошта", "високий")
             save_requests(path, requests)
             self.assertEqual(load_requests(path), requests)
+
+
+class OpenRequestsTest(unittest.TestCase):
+    def test_only_new_and_in_progress_are_shown(self):
+        requests = []
+        for text in ("Перший", "Другий", "Третій"):
+            create_request(requests, text, "пошта", "середній")
+        requests[1]["status"] = "в роботі"
+        requests[2]["status"] = "виконано"
+        self.assertEqual([r["number"] for r in open_requests(requests)], [1, 2])
+
+    def test_line_shows_number_description_priority_and_assignee(self):
+        request = create_request([], "Помилка входу", "телефон", "високий")
+        line = format_request(request)
+        for part in ("1", "Помилка входу", "високий", "не призначено"):
+            self.assertIn(part, line)
+        self.assertIn("Іваненко", format_request({**request, "assignee": "Іваненко"}))
 
 
 if __name__ == "__main__":
