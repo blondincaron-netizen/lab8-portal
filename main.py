@@ -8,6 +8,7 @@ from requests_store import (
     PRIORITIES,
     create_request,
     load_requests,
+    open_requests,
     save_requests,
 )
 
@@ -15,7 +16,10 @@ DATA_FILE = "requests.json"
 
 
 def format_request(request):
-    return "{number:<4}{description:<32}{channel:<10}{priority:<10}{status}".format(**request)
+    assignee = request.get("assignee") or "не призначено"
+    return "{number:<4}{description:<32}{channel:<10}{priority:<10}{status:<10}{assignee}".format(
+        **{**request, "assignee": assignee}
+    )
 
 
 def main():
@@ -27,7 +31,7 @@ def main():
     add.add_argument("--channel", choices=CHANNELS, default="пошта")
     add.add_argument("--priority", choices=PRIORITIES, default="середній")
 
-    commands.add_parser("list", help="показати запити")
+    commands.add_parser("list", help="показати відкриті запити")
     args = parser.parse_args()
 
     requests = load_requests(DATA_FILE)
@@ -39,7 +43,7 @@ def main():
         save_requests(DATA_FILE, requests)
         print("Створено запит №" + str(request["number"]))
     else:
-        for request in requests:
+        for request in open_requests(requests):
             print(format_request(request))
 
 

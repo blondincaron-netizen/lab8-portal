@@ -4,7 +4,7 @@
 
 ```
 python main.py add "Не відкривається розклад" --channel пошта --priority високий
-python main.py list
+python main.py list    # лише відкриті запити: новий, в роботі
 python -m unittest -v
 ```
 
