@@ -5,6 +5,7 @@ from pathlib import Path
 
 CHANNELS = ("пошта", "телефон", "особисто")
 PRIORITIES = ("високий", "середній", "низький")
+OPEN_STATUSES = ("новий", "в роботі")
 
 
 def load_requests(path):
@@ -40,3 +41,8 @@ def create_request(requests, description, channel, priority):
     }
     requests.append(request)
     return request
+
+
+def open_requests(requests):
+    """Повертає лише відкриті запити: нові й ті, що в роботі."""
+    return [request for request in requests if request["status"] in OPEN_STATUSES]
